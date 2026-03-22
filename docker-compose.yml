@@ -1,0 +1,47 @@
+services:
+  langflow:
+    image: langflowai/langflow:1.8.0
+    user: "0:0"
+    ports:
+      - "7860:7860"
+    environment:
+      LANGFLOW_HOST: 0.0.0.0
+      LANGFLOW_PORT: 7860
+      LANGFLOW_CONFIG_DIR: /app/langflow
+    volumes:
+      - langflow-data:/app/langflow
+
+  review-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8080"
+    env_file:
+      - .env
+    environment:
+      Hangfire__MongoConnectionString: mongodb://mongoadmin:mongopassword@host.docker.internal:27017/?authSource=admin
+      Hangfire__MongoDatabase: hangfire
+      ConnectionStrings__AuditDatabase: Data Source=/app/data/audits.db
+    volumes:
+      - review-bot-data:/app/data
+    depends_on:
+      - langflow
+
+  automation-portal:
+    build:
+      context: ./frontend/langflow-automation-portal
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_AUTOMATION_API_BASE_URL: http://localhost:8000
+    environment:
+      NEXT_PUBLIC_AUTOMATION_API_BASE_URL: http://localhost:8000
+      PORT: 3000
+    ports:
+      - "3001:3000"
+    depends_on:
+      - review-bot
+
+volumes:
+  langflow-data:
+  review-bot-data:

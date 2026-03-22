@@ -1,0 +1,155 @@
+{
+  "type": "object",
+  "properties": {
+    "eventType": {
+      "type": "string"
+    },
+    "generatedAtUtc": {
+      "type": "string"
+    },
+    "gitLab": {
+      "type": "object",
+      "properties": {
+        "eventName": {
+          "type": "string"
+        },
+        "eventUuid": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "webhookUuid": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "projectId": {
+          "type": "integer"
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "pathWithNamespace": {
+          "type": "string"
+        },
+        "webUrl": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repositoryHomepage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "commit": {
+      "type": "object",
+      "properties": {
+        "sha": {
+          "type": "string"
+        },
+        "shortSha": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "authorName": {
+          "type": "string"
+        },
+        "authorEmail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "committedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "commitUrl": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "compareUrl": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pushedBy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string"
+        },
+        "risk": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "bodyMarkdown": {
+          "type": "string"
+        },
+        "diffTruncated": {
+          "type": "boolean"
+        },
+        "filesReviewed": {
+          "type": "integer"
+        },
+        "filesReturnedByGitLab": {
+          "type": "integer"
+        },
+        "charactersReviewed": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}
+

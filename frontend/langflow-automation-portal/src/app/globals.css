@@ -1,0 +1,32 @@
+:root {
+  --bg: #08101f;
+  --panel: #0f1a2f;
+  --panel-alt: #14233d;
+  --line: #284469;
+  --text: #ecf3ff;
+  --muted: #98acc9;
+  --blue: #3d82f6;
+  --green: #1fb868;
+  --red: #ff5c5c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background:
+    radial-gradient(1200px 700px at -10% -20%, #1a3668 0%, transparent 60%),
+    radial-gradient(900px 700px at 110% -10%, #0f2649 0%, transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "IBM Plex Sans", system-ui, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}

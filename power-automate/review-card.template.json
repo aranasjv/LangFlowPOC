@@ -1,0 +1,67 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "TextBlock",
+      "size": "Large",
+      "weight": "Bolder",
+      "text": "GitLab Commit Review"
+    },
+    {
+      "type": "TextBlock",
+      "wrap": true,
+      "text": "@{triggerBody()?['project']?['pathWithNamespace']}  `@{triggerBody()?['commit']?['shortSha']}`"
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        {
+          "title": "Verdict",
+          "value": "@{triggerBody()?['review']?['verdict']}"
+        },
+        {
+          "title": "Risk",
+          "value": "@{triggerBody()?['review']?['risk']}"
+        },
+        {
+          "title": "Branch",
+          "value": "@{triggerBody()?['commit']?['branch']}"
+        },
+        {
+          "title": "Author",
+          "value": "@{triggerBody()?['commit']?['authorName']}"
+        }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "text": "Summary"
+    },
+    {
+      "type": "TextBlock",
+      "wrap": true,
+      "text": "@{triggerBody()?['review']?['summary']}"
+    },
+    {
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "text": "Full Review"
+    },
+    {
+      "type": "TextBlock",
+      "wrap": true,
+      "text": "@{triggerBody()?['review']?['bodyMarkdown']}"
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.OpenUrl",
+      "title": "Open Commit",
+      "url": "@{triggerBody()?['commit']?['commitUrl']}"
+    }
+  ]
+}
+

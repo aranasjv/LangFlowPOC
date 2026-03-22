@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Review Bot Dashboard</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel-soft: #1f2937;
+      --text: #e6edf3;
+      --muted: #9ca3af;
+      --accent: #2ea043;
+      --accent-2: #58a6ff;
+      --danger: #f85149;
+      --border: #30363d;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Segoe UI, system-ui, sans-serif;
+      background: radial-gradient(circle at top right, #1f2937 0%, var(--bg) 38%);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 0.2px;
+    }
+
+    .muted { color: var(--muted); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(22, 27, 34, 0.95), rgba(13, 17, 23, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.2);
+    }
+
+    .card h2 {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    input, textarea, button {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-soft);
+      color: var(--text);
+      font-size: 14px;
+      padding: 10px 12px;
+    }
+
+    input, textarea {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button.primary { background: var(--accent); border-color: #238636; }
+    button.secondary { background: #1f6feb; border-color: #1158c7; }
+    button.ghost { background: transparent; }
+
+    .status {
+      min-height: 22px;
+      margin-top: 10px;
+      color: var(--muted);
+      white-space: pre-wrap;
+    }
+
+    .flows {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .flow-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: rgba(17, 24, 39, 0.7);
+    }
+
+    .flow-title {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .flow-meta {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .flow-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      display: inline-block;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 10px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Review Bot Dashboard</h1>
+        <div class="muted">View and create Langflow flows from your API service.</div>
+      </div>
+      <a href="http://localhost:7860" target="_blank" rel="noreferrer">
+        <button class="ghost">Open Langflow UI</button>
+      </a>
+    </div>
+
+    <div class="card">
+      <h2>Connection</h2>
+      <div class="muted">If Langflow requires authentication, paste your <code>x-api-key</code> here.</div>
+      <input id="apiKey" placeholder="Langflow API key (optional if configured in .env)" />
+      <div class="chip" id="configInfo">Loading config...</div>
+      <div class="toolbar">
+        <button class="secondary" onclick="loadFlows()">Load Flows</button>
+      </div>
+      <div class="status" id="flowStatus"></div>
+      <div id="flows" class="flows"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Create New Flow</h2>
+        <div class="muted">Create a new flow record in Langflow, then edit graph nodes in Langflow UI.</div>
+        <input id="flowName" placeholder="Flow name (example: Review Bot Flow)" />
+        <textarea id="flowDescription" rows="4" placeholder="Description (optional)"></textarea>
+        <div class="toolbar">
+          <button class="primary" onclick="createFlow()">Create Flow</button>
+        </div>
+        <div class="status" id="createStatus"></div>
+      </div>
+
+      <div class="card">
+        <h2>Active Review Flow</h2>
+        <div class="muted">Current flow configured in your review bot environment.</div>
+        <div class="chip" id="activeFlow">Loading...</div>
+        <div class="toolbar">
+          <button class="ghost" onclick="copyEnvHint()">Copy .env hint</button>
+        </div>
+        <div class="status" id="hintStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const flowStatus = document.getElementById('flowStatus');
+    const createStatus = document.getElementById('createStatus');
+    const hintStatus = document.getElementById('hintStatus');
+    const flowsContainer = document.getElementById('flows');
+    const activeFlowChip = document.getElementById('activeFlow');
+    const configInfoChip = document.getElementById('configInfo');
+
+    let currentConfig = { flowId: '', baseUrl: '', browserUrl: '', hasApiKey: false };
+
+    function headerWithKey() {
+      const apiKey = document.getElementById('apiKey').value.trim();
+      if (!apiKey) return {};
+      return { 'X-Langflow-Api-Key': apiKey };
+    }
+
+    async function loadConfig() {
+      const res = await fetch('/api/langflow/config');
+      const json = await res.json();
+      currentConfig = json;
+      activeFlowChip.textContent = json.flowId ? `Langflow__FlowId=${json.flowId}` : 'Langflow__FlowId is not set';
+      configInfoChip.textContent = `Langflow URL: ${json.browserUrl || json.baseUrl || '(not set)'} | API key in env: ${json.hasApiKey ? 'yes' : 'no'}`;
+    }
+
+    async function loadFlows() {
+      flowStatus.textContent = 'Loading flows...';
+      flowsContainer.innerHTML = '';
+
+      try {
+        const res = await fetch('/api/langflow/flows', {
+          headers: {
+            ...headerWithKey()
+          }
+        });
+
+        const body = await res.json();
+        if (!res.ok) {
+          flowStatus.textContent = body.detail || 'Failed to load flows.';
+          return;
+        }
+
+        const flows = Array.isArray(body) ? body : [];
+        flowStatus.textContent = `Loaded ${flows.length} flow(s).`;
+
+        if (flows.length === 0) {
+          flowsContainer.innerHTML = '<div class="muted">No flows found.</div>';
+          return;
+        }
+
+        for (const flow of flows) {
+          const item = document.createElement('div');
+          item.className = 'flow-item';
+          item.innerHTML = `
+            <h3 class="flow-title">${escapeHtml(flow.name || 'Untitled Flow')}</h3>
+            <div class="flow-meta">${escapeHtml(flow.description || 'No description')}</div>
+            <div class="flow-meta">ID: ${escapeHtml(flow.id || '')}</div>
+            <div class="flow-meta">Updated: ${escapeHtml(flow.updatedAt || '-')}</div>
+            <div class="flow-actions">
+              <button class="secondary" onclick="createFromTemplate('${escapeJs(flow.id)}', '${escapeJs(flow.name || 'Template')}')">Create from Template</button>
+            </div>
+          `;
+          flowsContainer.appendChild(item);
+        }
+      } catch (error) {
+        flowStatus.textContent = `Error: ${error.message}`;
+      }
+    }
+
+    async function createFromTemplate(templateFlowId, templateName) {
+      flowStatus.textContent = 'Creating flow from template...';
+
+      try {
+        const res = await fetch('/api/langflow/flows/from-template', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...headerWithKey()
+          },
+          body: JSON.stringify({
+            templateFlowId,
+            name: `${templateName} (New)`,
+            description: `Cloned from template ${templateFlowId}`
+          })
+        });
+
+        const body = await res.json();
+        if (!res.ok) {
+          flowStatus.textContent = body.detail || body.message || 'Create from template failed.';
+          return;
+        }
+
+        const createdId = body.flow?.id;
+        if (!createdId) {
+          flowStatus.textContent = 'Template clone succeeded but new flow ID is missing.';
+          return;
+        }
+
+        flowStatus.textContent = `Created from template: ${createdId}. Opening editor...`;
+        window.open(`/dashboard/flow/${encodeURIComponent(createdId)}`, '_blank');
+        await loadFlows();
+      } catch (error) {
+        flowStatus.textContent = `Error: ${error.message}`;
+      }
+    }
+
+    async function createFlow() {
+      createStatus.textContent = 'Creating flow...';
+      const name = document.getElementById('flowName').value.trim();
+      const description = document.getElementById('flowDescription').value.trim();
+
+      if (!name) {
+        createStatus.textContent = 'Flow name is required.';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/langflow/flows', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...headerWithKey()
+          },
+          body: JSON.stringify({ name, description })
+        });
+
+        const body = await res.json();
+        if (!res.ok) {
+          createStatus.textContent = body.detail || body.message || 'Create flow failed.';
+          return;
+        }
+
+        const createdId = body.flow?.id;
+        createStatus.textContent = createdId
+          ? `Created: ${createdId}`
+          : 'Flow created.';
+
+        await loadFlows();
+      } catch (error) {
+        createStatus.textContent = `Error: ${error.message}`;
+      }
+    }
+
+    async function copyEnvHint() {
+      const hint = `Langflow__FlowId=${currentConfig.flowId || '<your-flow-id>'}`;
+      try {
+        await navigator.clipboard.writeText(hint);
+        hintStatus.textContent = `Copied: ${hint}`;
+      } catch {
+        hintStatus.textContent = hint;
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function escapeJs(value) {
+      return String(value)
+        .replaceAll('\\', '\\\\')
+        .replaceAll("'", "\\'");
+    }
+
+    (async function init() {
+      await loadConfig();
+      await loadFlows();
+    })();
+  </script>
+</body>
+</html>

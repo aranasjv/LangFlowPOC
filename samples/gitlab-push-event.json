@@ -1,0 +1,33 @@
+{
+  "object_kind": "push",
+  "event_name": "push",
+  "before": "d1e4f8fd1e4f8fd1e4f8fd1e4f8fd1e4f8fd111",
+  "after": "a9c1de3a9c1de3a9c1de3a9c1de3a9c1de3a9c12",
+  "ref": "refs/heads/main",
+  "checkout_sha": "a9c1de3a9c1de3a9c1de3a9c1de3a9c1de3a9c12",
+  "project_id": 42,
+  "user_name": "Jane Developer",
+  "user_email": "jane.developer@example.com",
+  "project": {
+    "name": "billing-service",
+    "path_with_namespace": "platform/billing-service",
+    "web_url": "https://gitlab.example.com/platform/billing-service"
+  },
+  "repository": {
+    "name": "billing-service",
+    "homepage": "https://gitlab.example.com/platform/billing-service"
+  },
+  "commits": [
+    {
+      "id": "a9c1de3a9c1de3a9c1de3a9c1de3a9c1de3a9c12",
+      "message": "Guard null tenant id before payment sync\n\nPrevents a null reference during webhook retries.",
+      "timestamp": "2026-03-21T09:10:11+00:00",
+      "url": "https://gitlab.example.com/platform/billing-service/-/commit/a9c1de3a9c1de3a9c1de3a9c1de3a9c1de3a9c12",
+      "author": {
+        "name": "Jane Developer",
+        "email": "jane.developer@example.com"
+      }
+    }
+  ]
+}
+
